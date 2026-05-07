@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Blank Project</title><meta name="title" content="Blank Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Periodic Table Explorer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Playfair+Display:wght@700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 2rem;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated blob background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(34, 197, 94, 0.05) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #60a5fa, #06b6d4, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        /* Search and Filter */
+        .controls {
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .search-box {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: rgba(148, 163, 184, 0.5);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            flex: 1;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.95rem;
+        }
+
+        .search-box input::placeholder {
+            color: #64748b;
+        }
+
+        .search-icon {
+            color: #94a3b8;
+            font-size: 1.2rem;
+        }
+
+        .filter-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.95rem;
+        }
+
+        .filter-btn:hover {
+            color: #ffffff;
+            background: rgba(71, 85, 105, 0.5);
+        }
+
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 0.75rem;
+            display: none;
+        }
+
+        .filter-container.show {
+            display: flex;
+        }
+
+        .category-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .category-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .category-badge.active {
+            ring: 2px;
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+
+        /* Element Grid */
+        .element-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .element-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+                gap: 0.5rem;
+            }
+        }
+
+        .element-card {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            border: 2px solid transparent;
+            font-weight: bold;
+        }
+
+        .element-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .element-number {
+            font-size: 0.7rem;
+            opacity: 0.8;
+            align-self: flex-start;
+        }
+
+        .element-symbol {
+            font-size: 1.8rem;
+            color: white;
+            margin: 0.3rem 0;
+        }
+
+        .element-name {
+            font-size: 0.65rem;
+            opacity: 0.85;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .element-mass {
+            font-size: 0.6rem;
+            opacity: 0.6;
+            margin-top: 0.2rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px) saturate(1.2);
+            -webkit-backdrop-filter: blur(12px) saturate(1.2);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                backdrop-filter: blur(0px);
+            }
+            to {
+                opacity: 1;
+                backdrop-filter: blur(12px) saturate(1.2);
+            }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, 
+                rgba(30, 41, 59, 0.85) 0%, 
+                rgba(15, 23, 42, 0.9) 50%, 
+                rgba(20, 35, 55, 0.85) 100%);
+            backdrop-filter: blur(20px) saturate(1.5);
+            -webkit-backdrop-filter: blur(20px) saturate(1.5);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            max-width: 520px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 
+                0 8px 32px 0 rgba(31, 38, 135, 0.37),
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 80px rgba(100, 150, 255, 0.2);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            animation: slideInBlob 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+            border-radius: 43% 57% 71% 29% / 66% 45% 55% 34%;
+            animation: blobMove 8s ease-in-out infinite;
+            pointer-events: none;
+            filter: blur(40px);
+        }
+
+        .modal-content::after {
+            content: '';
+            position: absolute;
+            bottom: -40%;
+            left: -30%;
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%);
+            border-radius: 71% 29% 66% 34% / 45% 55% 45% 55%;
+            animation: blobMove2 10s ease-in-out infinite;
+            pointer-events: none;
+            filter: blur(40px);
+        }
+
+        @keyframes blobMove {
+            0%, 100% { border-radius: 43% 57% 71% 29% / 66% 45% 55% 34%; transform: translate(0, 0) scale(1); }
+            50% { border-radius: 71% 29% 66% 34% / 45% 55% 45% 55%; transform: translate(20px, -20px) scale(1.1); }
+        }
+
+        @keyframes blobMove2 {
+            0%, 100% { border-radius: 71% 29% 66% 34% / 45% 55% 45% 55%; transform: translate(0, 0) scale(1); }
+            50% { border-radius: 43% 57% 71% 29% / 66% 45% 55% 34%; transform: translate(-15px, 15px) scale(0.95); }
+        }
+
+        @keyframes slideInBlob {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .modal-element-display {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .modal-symbol-box {
+            width: 90px;
+            height: 90px;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            position: relative;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .modal-element-info h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 0.25rem;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-element-number {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .info-card {
+            background: rgba(71, 85, 105, 0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.2),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            background: rgba(71, 85, 105, 0.45);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 8px 32px rgba(59, 130, 246, 0.15),
+                inset 0 1px 1px rgba(255, 255, 255, 0.15);
+        }
+
+        .info-label {
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: #ffffff;
+            word-wrap: break-word;
+            background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .category-label {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.2),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .modal-description {
+            color: #cbd5e1;
+            line-height: 1.8;
+            font-size: 0.95rem;
+            position: relative;
+            z-index: 10;
+            margin-bottom: 1.5rem;
+            background: rgba(100, 116, 139, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Wikipedia button */
+        .wiki-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.4), rgba(168, 85, 247, 0.4));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.25rem;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 10;
+            font-family: 'Space Mono', monospace;
+            text-decoration: none;
+            box-shadow: 
+                0 8px 32px rgba(59, 130, 246, 0.2),
+                inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            letter-spacing: 0.05em;
+        }
+
+        .wiki-button:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.6), rgba(168, 85, 247, 0.6));
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 12px 48px rgba(59, 130, 246, 0.35),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .wiki-button:active {
+            transform: translateY(0);
+        }
+
+        /* Electron configuration card */
+        .electron-config-card {
+            background: rgba(71, 85, 105, 0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.2),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 10;
+            margin-bottom: 1.5rem;
+        }
+
+        .config-value {
+            font-size: 0.95rem;
+            color: #e0f2fe;
+            line-height: 1.8;
+            font-family: 'Courier New', monospace;
+            font-weight: 500;
+            word-break: break-word;
+            padding-top: 0.5rem;
+        }
+
+        /* Legend */
+        .legend {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #334155;
+        }
+
+        .legend h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 0.25rem;
+        }
+
+        .legend-label {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+
+        /* Color classes */
+        .color-alkali-metal { background-color: #ca8a04; }
+        .color-alkaline-earth { background-color: #16a34a; }
+        .color-transition-metal { background-color: #4f46e5; }
+        .color-lanthanide { background-color: #ec4899; }
+        .color-actinide { background-color: #f59e0b; }
+        .color-post-transition-metal { background-color: #dc2626; }
+        .color-metalloid { background-color: #f97316; }
+        .color-nonmetal { background-color: #3b82f6; }
+        .color-halogen { background-color: #06b6d4; }
+        .color-noble-gas { background-color: #a855f7; }
+    </style>
+
+
+    <div class="container">
+        <header>
+            <h1>Periodic Table</h1>
+            <p class="subtitle">Complete collection of all 118 chemical elements</p>
+        </header>
+
+        <div class="controls">
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInput" placeholder="Search by name, symbol, or atomic number...">
+            </div>
+
+            <button class="filter-btn" id="filterToggle">
+                <i class="fas fa-filter"></i>
+                Filter by Category
+            </button>
+
+            <div class="filter-container" id="filterContainer">
+                <!-- Filter buttons will be inserted here -->
+            </div>
+        </div>
+
+        <div class="element-grid" id="elementGrid">
+            <!-- Element cards will be inserted here -->
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            No elements found
+        </div>
+
+        <div class="legend">
+            <h3>Element Categories</h3>
+            <div class="legend-grid" id="legendGrid">
+                <!-- Legend items will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-element-display">
+                    <div class="modal-symbol-box" id="modalSymbolBox"></div>
+                    <div class="modal-element-info">
+                        <h2 id="modalName"></h2>
+                        <p class="modal-element-number" id="modalNumber"></p>
+                    </div>
+                </div>
+                <button class="close-btn" id="closeBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-label">Atomic Mass</div>
+                    <div class="info-value" id="modalMass"></div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Mass Number</div>
+                    <div class="info-value" id="modalMassNumber"></div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Protons</div>
+                    <div class="info-value" id="modalProtons"></div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Neutrons</div>
+                    <div class="info-value" id="modalNeutrons"></div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Electrons</div>
+                    <div class="info-value" id="modalElectrons"></div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Category</div>
+                    <div class="info-value" style="font-size: 0.9rem;">
+                        <div class="category-label" id="modalCategory"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="electron-config-card">
+                <div class="info-label">Electron Configuration</div>
+                <div class="config-value" id="modalConfig"></div>
+            </div>
+
+            <p class="modal-description" id="modalDescription"></p>
+
+            <a class="wiki-button" id="wikiButton" href="#" target="_blank" rel="noopener noreferrer">
+                <i class="fas fa-wikipedia-w"></i>
+                Learn More on Wikipedia
+            </a>
+          <p>©2026 All rights reserved |Coded by Simms </p>
+
+    <script>
+        // All 118 elements with mass, protons, neutrons, electrons, and configurations
+        const elements = [
+            { number: 1, symbol: 'H', name: 'Hydrogen', mass: 1.008, massNumber: 1, protons: 1, neutrons: 0, electrons: 1, config: '1s¹', category: 'Nonmetal' },
+            { number: 2, symbol: 'He', name: 'Helium', mass: 4.003, massNumber: 4, protons: 2, neutrons: 2, electrons: 2, config: '1s²', category: 'Noble Gas' },
+            { number: 3, symbol: 'Li', name: 'Lithium', mass: 6.941, massNumber: 7, protons: 3, neutrons: 4, electrons: 3, config: '1s² 2s¹', category: 'Alkali Metal' },
+            { number: 4, symbol: 'Be', name: 'Beryllium', mass: 9.012, massNumber: 9, protons: 4, neutrons: 5, electrons: 4, config: '1s² 2s²', category: 'Alkaline Earth' },
+            { number: 5, symbol: 'B', name: 'Boron', mass: 10.811, massNumber: 11, protons: 5, neutrons: 6, electrons: 5, config: '1s² 2s² 2p¹', category: 'Metalloid' },
+            { number: 6, symbol: 'C', name: 'Carbon', mass: 12.011, massNumber: 12, protons: 6, neutrons: 6, electrons: 6, config: '1s² 2s² 2p²', category: 'Nonmetal' },
+            { number: 7, symbol: 'N', name: 'Nitrogen', mass: 14.007, massNumber: 14, protons: 7, neutrons: 7, electrons: 7, config: '1s² 2s² 2p³', category: 'Nonmetal' },
+            { number: 8, symbol: 'O', name: 'Oxygen', mass: 15.999, massNumber: 16, protons: 8, neutrons: 8, electrons: 8, config: '1s² 2s² 2p⁴', category: 'Nonmetal' },
+            { number: 9, symbol: 'F', name: 'Fluorine', mass: 18.998, massNumber: 19, protons: 9, neutrons: 10, electrons: 9, config: '1s² 2s² 2p⁵', category: 'Halogen' },
+            { number: 10, symbol: 'Ne', name: 'Neon', mass: 20.180, massNumber: 20, protons: 10, neutrons: 10, electrons: 10, config: '1s² 2s² 2p⁶', category: 'Noble Gas' },
+            { number: 11, symbol: 'Na', name: 'Sodium', mass: 22.990, massNumber: 23, protons: 11, neutrons: 12, electrons: 11, config: '[Ne] 3s¹', category: 'Alkali Metal' },
+            { number: 12, symbol: 'Mg', name: 'Magnesium', mass: 24.305, massNumber: 24, protons: 12, neutrons: 12, electrons: 12, config: '[Ne] 3s²', category: 'Alkaline Earth' },
+            { number: 13, symbol: 'Al', name: 'Aluminum', mass: 26.982, massNumber: 27, protons: 13, neutrons: 14, electrons: 13, config: '[Ne] 3s² 3p¹', category: 'Post-transition Metal' },
+            { number: 14, symbol: 'Si', name: 'Silicon', mass: 28.086, massNumber: 28, protons: 14, neutrons: 14, electrons: 14, config: '[Ne] 3s² 3p²', category: 'Metalloid' },
+            { number: 15, symbol: 'P', name: 'Phosphorus', mass: 30.974, massNumber: 31, protons: 15, neutrons: 16, electrons: 15, config: '[Ne] 3s² 3p³', category: 'Nonmetal' },
+            { number: 16, symbol: 'S', name: 'Sulfur', mass: 32.065, massNumber: 32, protons: 16, neutrons: 16, electrons: 16, config: '[Ne] 3s² 3p⁴', category: 'Nonmetal' },
+            { number: 17, symbol: 'Cl', name: 'Chlorine', mass: 35.453, massNumber: 35, protons: 17, neutrons: 18, electrons: 17, config: '[Ne] 3s² 3p⁵', category: 'Halogen' },
+            { number: 18, symbol: 'Ar', name: 'Argon', mass: 39.948, massNumber: 40, protons: 18, neutrons: 22, electrons: 18, config: '[Ne] 3s² 3p⁶', category: 'Noble Gas' },
+            { number: 19, symbol: 'K', name: 'Potassium', mass: 39.098, massNumber: 39, protons: 19, neutrons: 20, electrons: 19, config: '[Ar] 4s¹', category: 'Alkali Metal' },
+            { number: 20, symbol: 'Ca', name: 'Calcium', mass: 40.078, massNumber: 40, protons: 20, neutrons: 20, electrons: 20, config: '[Ar] 4s²', category: 'Alkaline Earth' },
+            { number: 21, symbol: 'Sc', name: 'Scandium', mass: 44.956, massNumber: 45, protons: 21, neutrons: 24, electrons: 21, config: '[Ar] 3d¹ 4s²', category: 'Transition Metal' },
+            { number: 22, symbol: 'Ti', name: 'Titanium', mass: 47.867, massNumber: 48, protons: 22, neutrons: 26, electrons: 22, config: '[Ar] 3d² 4s²', category: 'Transition Metal' },
+            { number: 23, symbol: 'V', name: 'Vanadium', mass: 50.942, massNumber: 51, protons: 23, neutrons: 28, electrons: 23, config: '[Ar] 3d³ 4s²', category: 'Transition Metal' },
+            { number: 24, symbol: 'Cr', name: 'Chromium', mass: 51.996, massNumber: 52, protons: 24, neutrons: 28, electrons: 24, config: '[Ar] 3d⁵ 4s¹', category: 'Transition Metal' },
+            { number: 25, symbol: 'Mn', name: 'Manganese', mass: 54.938, massNumber: 55, protons: 25, neutrons: 30, electrons: 25, config: '[Ar] 3d⁵ 4s²', category: 'Transition Metal' },
+            { number: 26, symbol: 'Fe', name: 'Iron', mass: 55.845, massNumber: 56, protons: 26, neutrons: 30, electrons: 26, config: '[Ar] 3d⁶ 4s²', category: 'Transition Metal' },
+            { number: 27, symbol: 'Co', name: 'Cobalt', mass: 58.933, massNumber: 59, protons: 27, neutrons: 32, electrons: 27, config: '[Ar] 3d⁷ 4s²', category: 'Transition Metal' },
+            { number: 28, symbol: 'Ni', name: 'Nickel', mass: 58.693, massNumber: 59, protons: 28, neutrons: 31, electrons: 28, config: '[Ar] 3d⁸ 4s²', category: 'Transition Metal' },
+            { number: 29, symbol: 'Cu', name: 'Copper', mass: 63.546, massNumber: 64, protons: 29, neutrons: 35, electrons: 29, config: '[Ar] 3d¹⁰ 4s¹', category: 'Transition Metal' },
+            { number: 30, symbol: 'Zn', name: 'Zinc', mass: 65.409, massNumber: 65, protons: 30, neutrons: 35, electrons: 30, config: '[Ar] 3d¹⁰ 4s²', category: 'Transition Metal' },
+            { number: 31, symbol: 'Ga', name: 'Gallium', mass: 69.723, massNumber: 70, protons: 31, neutrons: 39, electrons: 31, config: '[Ar] 3d¹⁰ 4s² 4p¹', category: 'Post-transition Metal' },
+            { number: 32, symbol: 'Ge', name: 'Germanium', mass: 72.640, massNumber: 73, protons: 32, neutrons: 41, electrons: 32, config: '[Ar] 3d¹⁰ 4s² 4p²', category: 'Metalloid' },
+            { number: 33, symbol: 'As', name: 'Arsenic', mass: 74.922, massNumber: 75, protons: 33, neutrons: 42, electrons: 33, config: '[Ar] 3d¹⁰ 4s² 4p³', category: 'Metalloid' },
+            { number: 34, symbol: 'Se', name: 'Selenium', mass: 78.960, massNumber: 79, protons: 34, neutrons: 45, electrons: 34, config: '[Ar] 3d¹⁰ 4s² 4p⁴', category: 'Nonmetal' },
+            { number: 35, symbol: 'Br', name: 'Bromine', mass: 79.904, massNumber: 80, protons: 35, neutrons: 45, electrons: 35, config: '[Ar] 3d¹⁰ 4s² 4p⁵', category: 'Halogen' },
+            { number: 36, symbol: 'Kr', name: 'Krypton', mass: 83.798, massNumber: 84, protons: 36, neutrons: 48, electrons: 36, config: '[Ar] 3d¹⁰ 4s² 4p⁶', category: 'Noble Gas' },
+            { number: 37, symbol: 'Rb', name: 'Rubidium', mass: 85.468, massNumber: 85, protons: 37, neutrons: 48, electrons: 37, config: '[Kr] 5s¹', category: 'Alkali Metal' },
+            { number: 38, symbol: 'Sr', name: 'Strontium', mass: 87.620, massNumber: 88, protons: 38, neutrons: 50, electrons: 38, config: '[Kr] 5s²', category: 'Alkaline Earth' },
+            { number: 39, symbol: 'Y', name: 'Yttrium', mass: 88.906, massNumber: 89, protons: 39, neutrons: 50, electrons: 39, config: '[Kr] 4d¹ 5s²', category: 'Transition Metal' },
+            { number: 40, symbol: 'Zr', name: 'Zirconium', mass: 91.224, massNumber: 91, protons: 40, neutrons: 51, electrons: 40, config: '[Kr] 4d² 5s²', category: 'Transition Metal' },
+            { number: 41, symbol: 'Nb', name: 'Niobium', mass: 92.906, massNumber: 93, protons: 41, neutrons: 52, electrons: 41, config: '[Kr] 4d⁴ 5s¹', category: 'Transition Metal' },
+            { number: 42, symbol: 'Mo', name: 'Molybdenum', mass: 95.960, massNumber: 96, protons: 42, neutrons: 54, electrons: 42, config: '[Kr] 4d⁵ 5s¹', category: 'Transition Metal' },
+            { number: 43, symbol: 'Tc', name: 'Technetium', mass: 98, massNumber: 98, protons: 43, neutrons: 55, electrons: 43, config: '[Kr] 4d⁶ 5s¹', category: 'Transition Metal' },
+            { number: 44, symbol: 'Ru', name: 'Ruthenium', mass: 101.07, massNumber: 101, protons: 44, neutrons: 57, electrons: 44, config: '[Kr] 4d⁷ 5s¹', category: 'Transition Metal' },
+            { number: 45, symbol: 'Rh', name: 'Rhodium', mass: 102.91, massNumber: 103, protons: 45, neutrons: 58, electrons: 45, config: '[Kr] 4d⁸ 5s¹', category: 'Transition Metal' },
+            { number: 46, symbol: 'Pd', name: 'Palladium', mass: 106.42, massNumber: 106, protons: 46, neutrons: 60, electrons: 46, config: '[Kr] 4d¹⁰', category: 'Transition Metal' },
+            { number: 47, symbol: 'Ag', name: 'Silver', mass: 107.87, massNumber: 108, protons: 47, neutrons: 61, electrons: 47, config: '[Kr] 4d¹⁰ 5s¹', category: 'Transition Metal' },
+            { number: 48, symbol: 'Cd', name: 'Cadmium', mass: 112.41, massNumber: 112, protons: 48, neutrons: 64, electrons: 48, config: '[Kr] 4d¹⁰ 5s²', category: 'Transition Metal' },
+            { number: 49, symbol: 'In', name: 'Indium', mass: 114.82, massNumber: 115, protons: 49, neutrons: 66, electrons: 49, config: '[Kr] 4d¹⁰ 5s² 5p¹', category: 'Post-transition Metal' },
+            { number: 50, symbol: 'Sn', name: 'Tin', mass: 118.71, massNumber: 119, protons: 50, neutrons: 69, electrons: 50, config: '[Kr] 4d¹⁰ 5s² 5p²', category: 'Post-transition Metal' },
+            { number: 51, symbol: 'Sb', name: 'Antimony', mass: 121.76, massNumber: 122, protons: 51, neutrons: 71, electrons: 51, config: '[Kr] 4d¹⁰ 5s² 5p³', category: 'Metalloid' },
+            { number: 52, symbol: 'Te', name: 'Tellurium', mass: 127.60, massNumber: 128, protons: 52, neutrons: 76, electrons: 52, config: '[Kr] 4d¹⁰ 5s² 5p⁴', category: 'Metalloid' },
+            { number: 53, symbol: 'I', name: 'Iodine', mass: 126.90, massNumber: 127, protons: 53, neutrons: 74, electrons: 53, config: '[Kr] 4d¹⁰ 5s² 5p⁵', category: 'Halogen' },
+            { number: 54, symbol: 'Xe', name: 'Xenon', mass: 131.29, massNumber: 131, protons: 54, neutrons: 77, electrons: 54, config: '[Kr] 4d¹⁰ 5s² 5p⁶', category: 'Noble Gas' },
+            { number: 55, symbol: 'Cs', name: 'Cesium', mass: 132.91, massNumber: 133, protons: 55, neutrons: 78, electrons: 55, config: '[Xe] 6s¹', category: 'Alkali Metal' },
+            { number: 56, symbol: 'Ba', name: 'Barium', mass: 137.33, massNumber: 137, protons: 56, neutrons: 81, electrons: 56, config: '[Xe] 6s²', category: 'Alkaline Earth' },
+            { number: 57, symbol: 'La', name: 'Lanthanum', mass: 138.91, massNumber: 139, protons: 57, neutrons: 82, electrons: 57, config: '[Xe] 5d¹ 6s²', category: 'Lanthanide' },
+            { number: 58, symbol: 'Ce', name: 'Cerium', mass: 140.12, massNumber: 140, protons: 58, neutrons: 82, electrons: 58, config: '[Xe] 4f¹ 5d¹ 6s²', category: 'Lanthanide' },
+            { number: 59, symbol: 'Pr', name: 'Praseodymium', mass: 140.91, massNumber: 141, protons: 59, neutrons: 82, electrons: 59, config: '[Xe] 4f³ 6s²', category: 'Lanthanide' },
+            { number: 60, symbol: 'Nd', name: 'Neodymium', mass: 144.24, massNumber: 144, protons: 60, neutrons: 84, electrons: 60, config: '[Xe] 4f⁴ 6s²', category: 'Lanthanide' },
+            { number: 61, symbol: 'Pm', name: 'Promethium', mass: 145, massNumber: 145, protons: 61, neutrons: 84, electrons: 61, config: '[Xe] 4f⁵ 6s²', category: 'Lanthanide' },
+            { number: 62, symbol: 'Sm', name: 'Samarium', mass: 150.36, massNumber: 150, protons: 62, neutrons: 88, electrons: 62, config: '[Xe] 4f⁶ 6s²', category: 'Lanthanide' },
+            { number: 63, symbol: 'Eu', name: 'Europium', mass: 151.96, massNumber: 152, protons: 63, neutrons: 89, electrons: 63, config: '[Xe] 4f⁷ 6s²', category: 'Lanthanide' },
+            { number: 64, symbol: 'Gd', name: 'Gadolinium', mass: 157.25, massNumber: 157, protons: 64, neutrons: 93, electrons: 64, config: '[Xe] 4f⁷ 5d¹ 6s²', category: 'Lanthanide' },
+            { number: 65, symbol: 'Tb', name: 'Terbium', mass: 158.93, massNumber: 159, protons: 65, neutrons: 94, electrons: 65, config: '[Xe] 4f⁹ 6s²', category: 'Lanthanide' },
+            { number: 66, symbol: 'Dy', name: 'Dysprosium', mass: 162.50, massNumber: 163, protons: 66, neutrons: 97, electrons: 66, config: '[Xe] 4f¹⁰ 6s²', category: 'Lanthanide' },
+            { number: 67, symbol: 'Ho', name: 'Holmium', mass: 164.93, massNumber: 165, protons: 67, neutrons: 98, electrons: 67, config: '[Xe] 4f¹¹ 6s²', category: 'Lanthanide' },
+            { number: 68, symbol: 'Er', name: 'Erbium', mass: 167.26, massNumber: 167, protons: 68, neutrons: 99, electrons: 68, config: '[Xe] 4f¹² 6s²', category: 'Lanthanide' },
+            { number: 69, symbol: 'Tm', name: 'Thulium', mass: 168.93, massNumber: 169, protons: 69, neutrons: 100, electrons: 69, config: '[Xe] 4f¹³ 6s²', category: 'Lanthanide' },
+            { number: 70, symbol: 'Yb', name: 'Ytterbium', mass: 173.04, massNumber: 173, protons: 70, neutrons: 103, electrons: 70, config: '[Xe] 4f¹⁴ 6s²', category: 'Lanthanide' },
+            { number: 71, symbol: 'Lu', name: 'Lutetium', mass: 174.97, massNumber: 175, protons: 71, neutrons: 104, electrons: 71, config: '[Xe] 4f¹⁴ 5d¹ 6s²', category: 'Lanthanide' },
+            { number: 72, symbol: 'Hf', name: 'Hafnium', mass: 178.49, massNumber: 179, protons: 72, neutrons: 107, electrons: 72, config: '[Xe] 4f¹⁴ 5d² 6s²', category: 'Transition Metal' },
+            { number: 73, symbol: 'Ta', name: 'Tantalum', mass: 180.95, massNumber: 181, protons: 73, neutrons: 108, electrons: 73, config: '[Xe] 4f¹⁴ 5d³ 6s²', category: 'Transition Metal' },
+            { number: 74, symbol: 'W', name: 'Tungsten', mass: 183.84, massNumber: 184, protons: 74, neutrons: 110, electrons: 74, config: '[Xe] 4f¹⁴ 5d⁴ 6s²', category: 'Transition Metal' },
+            { number: 75, symbol: 'Re', name: 'Rhenium', mass: 186.21, massNumber: 186, protons: 75, neutrons: 111, electrons: 75, config: '[Xe] 4f¹⁴ 5d⁵ 6s²', category: 'Transition Metal' },
+            { number: 76, symbol: 'Os', name: 'Osmium', mass: 190.23, massNumber: 190, protons: 76, neutrons: 114, electrons: 76, config: '[Xe] 4f¹⁴ 5d⁶ 6s²', category: 'Transition Metal' },
+            { number: 77, symbol: 'Ir', name: 'Iridium', mass: 192.22, massNumber: 192, protons: 77, neutrons: 115, electrons: 77, config: '[Xe] 4f¹⁴ 5d⁷ 6s²', category: 'Transition Metal' },
+            { number: 78, symbol: 'Pt', name: 'Platinum', mass: 195.08, massNumber: 195, protons: 78, neutrons: 117, electrons: 78, config: '[Xe] 4f¹⁴ 5d⁹ 6s¹', category: 'Transition Metal' },
+            { number: 79, symbol: 'Au', name: 'Gold', mass: 196.97, massNumber: 197, protons: 79, neutrons: 118, electrons: 79, config: '[Xe] 4f¹⁴ 5d¹⁰ 6s¹', category: 'Transition Metal' },
+            { number: 80, symbol: 'Hg', name: 'Mercury', mass: 200.59, massNumber: 201, protons: 80, neutrons: 121, electrons: 80, config: '[Xe] 4f¹⁴ 5d¹⁰ 6s²', category: 'Transition Metal' },
+            { number: 81, symbol: 'Tl', name: 'Thallium', mass: 204.38, massNumber: 204, protons: 81, neutrons: 123, electrons: 81, config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹', category: 'Post-transition Metal' },
+            { number: 82, symbol: 'Pb', name: 'Lead', mass: 207.20, massNumber: 207, protons: 82, neutrons: 125, electrons: 82, config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²', category: 'Post-transition Metal' },
+            { number: 83, symbol: 'Bi', name: 'Bismuth', mass: 208.98, massNumber: 209, protons: 83, neutrons: 126, electrons: 83, config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³', category: 'Post-transition Metal' },
+            { number: 84, symbol: 'Po', name: 'Polonium', mass: 209, massNumber: 209, protons: 84, neutrons: 125, electrons: 84, config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴', category: 'Metalloid' },
+            { number: 85, symbol: 'At', name: 'Astatine', mass: 210, massNumber: 210, protons: 85, neutrons: 125, electrons: 85, config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵', category: 'Halogen' },
+            { number: 86, symbol: 'Rn', name: 'Radon', mass: 222, massNumber: 222, protons: 86, neutrons: 136, electrons: 86, config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶', category: 'Noble Gas' },
+            { number: 87, symbol: 'Fr', name: 'Francium', mass: 223, massNumber: 223, protons: 87, neutrons: 136, electrons: 87, config: '[Rn] 7s¹', category: 'Alkali Metal' },
+            { number: 88, symbol: 'Ra', name: 'Radium', mass: 226, massNumber: 226, protons: 88, neutrons: 138, electrons: 88, config: '[Rn] 7s²', category: 'Alkaline Earth' },
+            { number: 89, symbol: 'Ac', name: 'Actinium', mass: 227, massNumber: 227, protons: 89, neutrons: 138, electrons: 89, config: '[Rn] 6d¹ 7s²', category: 'Actinide' },
+            { number: 90, symbol: 'Th', name: 'Thorium', mass: 232.04, massNumber: 232, protons: 90, neutrons: 142, electrons: 90, config: '[Rn] 6d² 7s²', category: 'Actinide' },
+            { number: 91, symbol: 'Pa', name: 'Protactinium', mass: 231.04, massNumber: 231, protons: 91, neutrons: 140, electrons: 91, config: '[Rn] 5f² 6d¹ 7s²', category: 'Actinide' },
+            { number: 92, symbol: 'U', name: 'Uranium', mass: 238.03, massNumber: 238, protons: 92, neutrons: 146, electrons: 92, config: '[Rn] 5f³ 6d¹ 7s²', category: 'Actinide' },
+            { number: 93, symbol: 'Np', name: 'Neptunium', mass: 237, massNumber: 237, protons: 93, neutrons: 144, electrons: 93, config: '[Rn] 5f⁴ 6d¹ 7s²', category: 'Actinide' },
+            { number: 94, symbol: 'Pu', name: 'Plutonium', mass: 244, massNumber: 244, protons: 94, neutrons: 150, electrons: 94, config: '[Rn] 5f⁶ 7s²', category: 'Actinide' },
+            { number: 95, symbol: 'Am', name: 'Americium', mass: 243, massNumber: 243, protons: 95, neutrons: 148, electrons: 95, config: '[Rn] 5f⁷ 7s²', category: 'Actinide' },
+            { number: 96, symbol: 'Cm', name: 'Curium', mass: 247, massNumber: 247, protons: 96, neutrons: 151, electrons: 96, config: '[Rn] 5f⁷ 6d¹ 7s²', category: 'Actinide' },
+            { number: 97, symbol: 'Bk', name: 'Berkelium', mass: 247, massNumber: 247, protons: 97, neutrons: 150, electrons: 97, config: '[Rn] 5f⁹ 7s²', category: 'Actinide' },
+            { number: 98, symbol: 'Cf', name: 'Californium', mass: 251, massNumber: 251, protons: 98, neutrons: 153, electrons: 98, config: '[Rn] 5f¹⁰ 7s²', category: 'Actinide' },
+            { number: 99, symbol: 'Es', name: 'Einsteinium', mass: 252, massNumber: 252, protons: 99, neutrons: 153, electrons: 99, config: '[Rn] 5f¹¹ 7s²', category: 'Actinide' },
+            { number: 100, symbol: 'Fm', name: 'Fermium', mass: 257, massNumber: 257, protons: 100, neutrons: 157, electrons: 100, config: '[Rn] 5f¹² 7s²', category: 'Actinide' },
+            { number: 101, symbol: 'Md', name: 'Mendelevium', mass: 258, massNumber: 258, protons: 101, neutrons: 157, electrons: 101, config: '[Rn] 5f¹³ 7s²', category: 'Actinide' },
+            { number: 102, symbol: 'No', name: 'Nobelium', mass: 259, massNumber: 259, protons: 102, neutrons: 157, electrons: 102, config: '[Rn] 5f¹⁴ 7s²', category: 'Actinide' },
+            { number: 103, symbol: 'Lr', name: 'Lawrencium', mass: 262, massNumber: 262, protons: 103, neutrons: 159, electrons: 103, config: '[Rn] 5f¹⁴ 6d¹ 7s²', category: 'Actinide' },
+            { number: 104, symbol: 'Rf', name: 'Rutherfordium', mass: 267, massNumber: 267, protons: 104, neutrons: 163, electrons: 104, config: '[Rn] 5f¹⁴ 6d² 7s²', category: 'Transition Metal' },
+            { number: 105, symbol: 'Db', name: 'Dubnium', mass: 268, massNumber: 268, protons: 105, neutrons: 163, electrons: 105, config: '[Rn] 5f¹⁴ 6d³ 7s²', category: 'Transition Metal' },
+            { number: 106, symbol: 'Sg', name: 'Seaborgium', mass: 269, massNumber: 269, protons: 106, neutrons: 163, electrons: 106, config: '[Rn] 5f¹⁴ 6d⁴ 7s²', category: 'Transition Metal' },
+            { number: 107, symbol: 'Bh', name: 'Bohrium', mass: 270, massNumber: 270, protons: 107, neutrons: 163, electrons: 107, config: '[Rn] 5f¹⁴ 6d⁵ 7s²', category: 'Transition Metal' },
+            { number: 108, symbol: 'Hs', name: 'Hassium', mass: 277, massNumber: 277, protons: 108, neutrons: 169, electrons: 108, config: '[Rn] 5f¹⁴ 6d⁶ 7s²', category: 'Transition Metal' },
+            { number: 109, symbol: 'Mt', name: 'Meitnerium', mass: 278, massNumber: 278, protons: 109, neutrons: 169, electrons: 109, config: '[Rn] 5f¹⁴ 6d⁷ 7s²', category: 'Transition Metal' },
+            { number: 110, symbol: 'Ds', name: 'Darmstadtium', mass: 281, massNumber: 281, protons: 110, neutrons: 171, electrons: 110, config: '[Rn] 5f¹⁴ 6d⁹ 7s¹', category: 'Transition Metal' },
+            { number: 111, symbol: 'Rg', name: 'Roentgenium', mass: 282, massNumber: 282, protons: 111, neutrons: 171, electrons: 111, config: '[Rn] 5f¹⁴ 6d¹⁰ 7s¹', category: 'Transition Metal' },
+            { number: 112, symbol: 'Cn', name: 'Copernicium', mass: 285, massNumber: 285, protons: 112, neutrons: 173, electrons: 112, config: '[Rn] 5f¹⁴ 6d¹⁰ 7s²', category: 'Transition Metal' },
+            { number: 113, symbol: 'Nh', name: 'Nihonium', mass: 286, massNumber: 286, protons: 113, neutrons: 173, electrons: 113, config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹', category: 'Post-transition Metal' },
+            { number: 114, symbol: 'Fl', name: 'Flerovium', mass: 289, massNumber: 289, protons: 114, neutrons: 175, electrons: 114, config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²', category: 'Post-transition Metal' },
+            { number: 115, symbol: 'Mc', name: 'Moscovium', mass: 290, massNumber: 290, protons: 115, neutrons: 175, electrons: 115, config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³', category: 'Post-transition Metal' },
+            { number: 116, symbol: 'Lv', name: 'Livermorium', mass: 293, massNumber: 293, protons: 116, neutrons: 177, electrons: 116, config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴', category: 'Post-transition Metal' },
+            { number: 117, symbol: 'Ts', name: 'Tennessine', mass: 294, massNumber: 294, protons: 117, neutrons: 177, electrons: 117, config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵', category: 'Halogen' },
+            { number: 118, symbol: 'Og', name: 'Oganesson', mass: 294, massNumber: 294, protons: 118, neutrons: 176, electrons: 118, config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶', category: 'Noble Gas' },
+        ];
+
+        const categories = ['Alkali Metal', 'Alkaline Earth', 'Transition Metal', 'Lanthanide', 'Actinide', 'Post-transition Metal', 'Metalloid', 'Nonmetal', 'Halogen', 'Noble Gas'];
+        const categoryColors = {
+            'Alkali Metal': 'color-alkali-metal',
+            'Alkaline Earth': 'color-alkaline-earth',
+            'Transition Metal': 'color-transition-metal',
+            'Lanthanide': 'color-lanthanide',
+            'Actinide': 'color-actinide',
+            'Post-transition Metal': 'color-post-transition-metal',
+            'Metalloid': 'color-metalloid',
+            'Nonmetal': 'color-nonmetal',
+            'Halogen': 'color-halogen',
+            'Noble Gas': 'color-noble-gas',
+        };
+
+        // State
+        let selectedCategory = null;
+        let searchTerm = '';
+        let selectedElement = null;
+
+        // DOM elements
+        const searchInput = document.getElementById('searchInput');
+        const filterToggle = document.getElementById('filterToggle');
+        const filterContainer = document.getElementById('filterContainer');
+        const elementGrid = document.getElementById('elementGrid');
+        const noResults = document.getElementById('noResults');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeBtn = document.getElementById('closeBtn');
+        const legendGrid = document.getElementById('legendGrid');
+
+        // Initialize
+        function init() {
+            renderFilters();
+            renderLegend();
+            renderElements();
+            setupEventListeners();
+        }
+
+        function renderFilters() {
+            filterContainer.innerHTML = categories.map(cat => `
+                <button class="category-badge ${categoryColors[cat]}" data-category="${cat}">
+                    ${cat}
+                </button>
+            `).join('');
+
+            filterContainer.querySelectorAll('.category-badge').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const category = e.target.dataset.category;
+                    selectedCategory = selectedCategory === category ? null : category;
+                    updateFilterUI();
+                    renderElements();
+                });
+            });
+        }
+
+        function renderLegend() {
+            legendGrid.innerHTML = categories.map(cat => `
+                <div class="legend-item">
+                    <div class="legend-color ${categoryColors[cat]}"></div>
+                    <div class="legend-label">${cat}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderElements() {
+            const filtered = elements.filter(el => {
+                const matchesSearch = el.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                    el.symbol.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                    el.number.toString().includes(searchTerm);
+                const matchesCategory = !selectedCategory || el.category === selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            if (filtered.length === 0) {
+                elementGrid.style.display = 'none';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            elementGrid.style.display = 'grid';
+            noResults.style.display = 'none';
+
+            elementGrid.innerHTML = filtered.map(el => `
+                <button class="element-card ${categoryColors[el.category]}" data-number="${el.number}">
+                    <div class="element-number">${el.number}</div>
+                    <div class="element-symbol">${el.symbol}</div>
+                    <div class="element-name">${el.name}</div>
+                    <div class="element-mass">${el.mass.toFixed(3)}</div>
+                </button>
+            `).join('');
+
+            elementGrid.querySelectorAll('.element-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const number = parseInt(e.currentTarget.dataset.number);
+                    selectedElement = elements.find(el => el.number === number);
+                    showModal();
+                });
+            });
+        }
+
+        function updateFilterUI() {
+            filterContainer.querySelectorAll('.category-badge').forEach(btn => {
+                const category = btn.dataset.category;
+                btn.classList.toggle('active', selectedCategory === category);
+            });
+        }
+
+        function showModal() {
+            if (!selectedElement) return;
+
+            document.getElementById('modalSymbolBox').textContent = selectedElement.symbol;
+            document.getElementById('modalSymbolBox').className = `modal-symbol-box ${categoryColors[selectedElement.category]}`;
+            document.getElementById('modalName').textContent = selectedElement.name;
+            document.getElementById('modalNumber').textContent = `#${selectedElement.number}`;
+            document.getElementById('modalMass').textContent = `${selectedElement.mass.toFixed(3)} u`;
+            document.getElementById('modalMassNumber').textContent = selectedElement.massNumber;
+            document.getElementById('modalProtons').textContent = selectedElement.protons;
+            document.getElementById('modalNeutrons').textContent = selectedElement.neutrons;
+            document.getElementById('modalElectrons').textContent = selectedElement.electrons;
+            document.getElementById('modalCategory').textContent = selectedElement.category;
+            document.getElementById('modalCategory').className = `category-label ${categoryColors[selectedElement.category]}`;
+            document.getElementById('modalConfig').textContent = selectedElement.config;
+            document.getElementById('modalDescription').textContent = 
+                `${selectedElement.symbol} is a ${selectedElement.category.toLowerCase()} with atomic number ${selectedElement.number}. It has ${selectedElement.protons} protons, ${selectedElement.neutrons} neutrons, and ${selectedElement.electrons} electrons in its electron shells.`;
+            
+            // Set Wikipedia link
+            const wikiUrl = `https://en.wikipedia.org/wiki/${selectedElement.name.replace(/\s+/g, '_')}`;
+            document.getElementById('wikiButton').href = wikiUrl;
+
+            modalOverlay.classList.add('show');
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('show');
+            selectedElement = null;
+        }
+
+        function setupEventListeners() {
+            searchInput.addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                renderElements();
+            });
+
+            filterToggle.addEventListener('click', () => {
+                filterContainer.classList.toggle('show');
+            });
+
+            closeBtn.addEventListener('click', closeModal);
+
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    closeModal();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        }
+
+        // Initialize app
+        init();
+    </script>
+
+
+</div></div><script src="./script.js"></script></body></html>
